@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Task Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .completed { text-decoration: line-through; color: #6c757d; }
+    </style>
+</head>
+<body>
+
+    <div class="container my-5" style="max-width: 600px;">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h3 class="text-center mb-4 text-primary"><i class="fa-solid fa-list-check me-2"></i>Task Manager</h3>
+                
+                <div class="input-group mb-3">
+                    <input type="text" id="taskInput" class="form-control" placeholder="အလုပ်အသစ် ထည့်ရန်..." aria-label="New Task">
+                    <button class="btn btn-primary" type="button" id="addButton">
+                        <i class="fa-solid fa-plus me-1"></i> Add
+                    </button>
+                </div>
+
+                <ul class="list-group" id="taskList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        const taskInput = document.getElementById('taskInput');
+        const addButton = document.getElementById('addButton');
+        const taskList = document.getElementById('taskList');
+
+        // ၁။ စာရင်းအသစ်ထည့်သည့်စနစ်
+        addButton.addEventListener('click', () => {
+            const taskText = taskInput.value.trim();
+            if (taskText === "") {
+                Swal.fire({ icon: 'warning', title: 'သတိပေးချက်', text: 'စာသားတစ်ခုခု ရိုက်ထည့်ပါ!' });
+                return;
+            }
+
+            const li = document.createElement('li');
+            li.className = "list-group-item d-flex justify-content-between align-items-center";
+            
+            const span = document.createElement('span');
+            span.innerText = taskText;
+            li.appendChild(span);
+
+            const btnGroup = document.createElement('div');
+
+            // ပြီးမြောက်ကြောင်းပြခလုတ် (Done Button)
+            const doneBtn = document.createElement('button');
+            doneBtn.className = "btn btn-sm btn-success me-1";
+            doneBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
+            doneBtn.addEventListener('click', () => {
+                span.classList.toggle('completed');
+            });
+
+            // ဖျက်မည့်ခလုတ် (Delete Button)
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = "btn btn-sm btn-danger";
+            deleteBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+            deleteBtn.addEventListener('click', () => {
+                Swal.fire({
+                    title: 'သေချာသလား?',
+                    text: "ဤအလုပ်ကို စာရင်းထဲမှ ဖျက်ပစ်ပါမည်!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'ဖျက်မည်',
+                    cancelButtonText: 'မဖျက်တော့ပါ'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        li.remove();
+                        Swal.fire('ဖျက်ပြီးပါပြီ!', 'စာရင်းကို ဖျက်လိုက်ပါပြီ။', 'success');
+                    }
+                });
+            });
+
+            btnGroup.appendChild(doneBtn);
+            btnGroup.appendChild(deleteBtn);
+            li.appendChild(btnGroup);
+            taskList.appendChild(li);
+
+            taskInput.value = ""; 
+        });
+    </script>
+</body>
+</html>
